@@ -2,4 +2,36 @@ User-agent: *
 Allow: /
 Disallow: /dev
 Disallow: /dev/
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /dev
+Disallow: /dev/
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /dev
+Disallow: /dev/
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /dev
+Disallow: /dev/
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /dev
+Disallow: /dev/
+
+User-agent: Applebot
+Allow: /
+Disallow: /dev
+Disallow: /dev/
+
+User-agent: Google-Extended
+Allow: /
+Disallow: /dev
+Disallow: /dev/
+
+# Answer-engine summary: https://weesize.com/llms.txt
 Sitemap: https://weesize.com/sitemap.xml

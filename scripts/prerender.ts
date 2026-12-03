@@ -2,8 +2,10 @@ import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { brand, brandName, brandOrigin } from '../src/brand.ts';
-import { AWAITING_OFFICIAL_SOURCES, englishPages, indexablePages, LOCALES } from '../content/site.ts';
-import { breadcrumb, escapeHtml, jsonLd, landingHead, landingRest, UPDATED, verificationTags } from '../src/seo/document.ts';
+import { AWAITING_OFFICIAL_SOURCES, englishPages, indexablePages, LOCALES, sitemapPages } from '../content/site.ts';
+import { breadcrumb, escapeHtml, jsonLd, landingHead, landingRest, verificationTags } from '../src/seo/document.ts';
+import { robotsTxt } from '../src/seo/robots.ts';
+import { homeJobsHtml, toolsIntroHtml, toolsRestHtml } from '../src/seo/tools-index.ts';
 import { toolIcons } from '../src/lib/icons.ts';
 import { activeToolsCount, CATEGORIES, popularTools, toolsIn, type ToolInfo } from '../src/tools/registry.ts';
 import { lockupHorizontal } from '../src/assets/brand/lockup.ts';
@@ -61,7 +63,7 @@ function paint(pagePath: string): string {
   html = html.replace(/(name="twitter:title" content=")[^"]*(")/, `$1${escapeHtml(page.title)}$2`);
   html = html.replace(/(name="twitter:description" content=")[^"]*(")/, `$1${escapeHtml(page.description)}$2`);
   html = html.replace(/(name="twitter:image" content=")[^"]*(")/, `$1${escapeHtml(image)}$2`);
-  html = html.replace(/(id="seo-canonical" href=")[^"]*(")/, `$1${brandOrigin()}/${page.path}$2`);
+  html = html.replace(/(id="seo-canonical" href=")[^"]*(")/, `$1${brandOrigin()}/${page.canonicalPath ?? page.path}$2`);
   const links = indexable
     .filter((item) => item.id === page.id && item.reviewed)
     .map((item) => `<link rel="alternate" hreflang="${item.htmlLang}" href="${brandOrigin()}/${item.path}" />`)
@@ -81,22 +83,27 @@ function paint(pagePath: string): string {
   if (page.path) {
     // Tool and landing pages must contain only their own content, never the home page sections
     html = html.replace(/<section class="view wrap" id="view-home">[\s\S]*?<\/section>\s*(?=<section class="view wrap" id="view-tools")/i, '<section class="view wrap" id="view-home" hidden></section>\n              ');
-    html = html.replace('id="workspace" hidden', 'id="workspace"');
     html = html.replace(/<h1>Private PDF tools<\/h1>/, '<p class="lede">Private PDF tools</p>');
-    html = html.replace('<div id="landing-head" hidden>', `<div id="landing-head" data-path="${escapeHtml(page.path)}">`);
-    html = html.replace('<div id="landing-rest" hidden>', '<div id="landing-rest">');
-    const panel = page.toolId && ['compress', 'merge', 'split', 'organize', 'images'].includes(page.toolId) ? page.toolId : page.toolId ? 'extra' : '';
-    if (panel) html = html.replace(`id="panel-${panel}" tabindex="0" hidden`, `id="panel-${panel}" tabindex="0"`);
-    else html = html.replace('<div class="sheet">', '<div class="sheet" hidden>');
     if (page.path === 'tools') {
-      html = html.replace('<section class="view wrap" id="view-tools" hidden></section>', `<section class="view wrap" id="view-tools">${shell.catalog}</section>`);
+      html = html.replace(
+        '<section class="view wrap" id="view-tools" hidden></section>',
+        `<section class="view wrap" id="view-tools">${toolsIntroHtml(true)}${shell.catalog}${toolsRestHtml()}</section>`,
+      );
+    } else {
+      html = html.replace('id="workspace" hidden', 'id="workspace"');
+      html = html.replace('<div id="landing-head" hidden>', `<div id="landing-head" data-path="${escapeHtml(page.path)}">`);
+      html = html.replace('<div id="landing-rest" hidden>', '<div id="landing-rest">');
+      const panel = page.toolId && ['compress', 'merge', 'split', 'organize', 'images'].includes(page.toolId) ? page.toolId : page.toolId ? 'extra' : '';
+      if (panel) html = html.replace(`id="panel-${panel}" tabindex="0" hidden`, `id="panel-${panel}" tabindex="0"`);
+      else html = html.replace('<div class="sheet">', '<div class="sheet" hidden>');
     }
   } else {
+    html = html.replace('<div id="home-jobs"></div>', homeJobsHtml());
     html = html.replace('<div id="home-seo"></div>', `<div id="home-seo">${rest}</div>`);
     html = html.replace('<div id="popular"></div>', `<div id="popular">${shell.popular}</div>`);
     html = html.replace('<div id="catalog"></div>', `<div id="catalog">${shell.catalog}</div>`);
   }
-  if (page.path) {
+  if (page.path && page.path !== 'tools') {
     html = html.replace(/(<div id="landing-head"[^>]*>)(<\/div>)/, `$1${head}$2`);
     html = html.replace(/(<div id="landing-rest"[^>]*>)(<\/div>)/, `$1${rest}$2`);
   }
@@ -134,8 +141,9 @@ for (const page of pages) {
 const missing = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="google-adsense-account" content="ca-pub-2263759722928231"><title>Page not found — ${brandName()}</title><meta name="robots" content="noindex"></head><body><h1>Page not found</h1><p>That address is not a page on this site.</p><p><a href="/compress-image">Compress image</a> <a href="/compress-pdf">Compress PDF</a> <a href="/signature-resizer">Signature resizer</a> <a href="/tools">All tools</a> <a href="/">Home</a></p></body></html>`;
 writeFileSync(join(dist, '404.html'), missing);
 
-const lastmod = UPDATED;
-const body = indexable
+const listed = sitemapPages();
+const lastmod = listed.map((page) => page.updated).sort().at(-1) ?? new Date().toISOString().slice(0, 10);
+const body = listed
   .map((page) => `  <url><loc>${brandOrigin()}/${page.path}</loc><lastmod>${page.updated}</lastmod></url>`)
   .join('\n');
 writeFileSync(join(dist, 'sitemap-en.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${body}\n</urlset>\n`);
@@ -143,7 +151,7 @@ writeFileSync(
   join(dist, 'sitemap.xml'),
   `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <sitemap><loc>${brandOrigin()}/sitemap-en.xml</loc><lastmod>${lastmod}</lastmod></sitemap>\n</sitemapindex>\n`,
 );
-writeFileSync(join(dist, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /dev\nDisallow: /dev/\nSitemap: ${brandOrigin()}/sitemap.xml\n`);
+writeFileSync(join(dist, 'robots.txt'), robotsTxt(brandOrigin()));
 
 const csv = ['keyword,intent,page URL,language,priority,notes'];
 for (const page of indexable) {

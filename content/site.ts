@@ -108,6 +108,11 @@ export function indexablePages(): SeoPage[] {
   return allPages().filter((page) => page.reviewed && !page.noindex);
 }
 
+/** Indexable pages that are their own canonical. Thin aliases stay routable and out of the sitemap. */
+export function sitemapPages(): SeoPage[] {
+  return indexablePages().filter((page) => !page.canonicalPath);
+}
+
 export function hasPage(path: string): boolean {
   const key = path === 'home' ? '' : path;
   return allPages().some((page) => page.path === key);

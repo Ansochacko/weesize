@@ -32,15 +32,15 @@ const PDF_SCENE: Record<string, string> = {
   'compress-pdf-to-100kb':
     'One hundred kilobytes is what people type when a form says “small PDF” and never defines small. A one- or two-page grayscale scan of a typed form can approach it. A color photo of a certificate often cannot unless it is cropped tight. This page sets 100 KB as the goal. It will not claim the download is 100 KB if the pages do not get there. A muddy seal is worse than a 180 KB file a clerk can read.',
   'compress-pdf-to-150kb':
-    'One hundred and fifty kilobytes gives a little more room than a 100 KB form: a two-page grayscale packet or a one-page scan with a small logo. It is still tight for a color brochure. Use it when the instructions say “under 200 KB” and you want a margin. The honest result may land above 150 KB with the pictures still recognizable, which is the result to keep.',
+    'One hundred and fifty kilobytes is a tight PDF ceiling. It fits a one-page or two-page grayscale scan of a typed form, a letter with a small logo, or a certificate that is mostly white. It does not fit a color photo of a document, a multi-page transcript shot on a phone, or a slide deck. If the instructions say “under 200 KB”, 150 KB leaves a margin for the portal’s own rounding. If they say 100 KB, use the 100 KB page. This page will not pretend a 150 KB file meets a 100 KB rule.\n\nWhat changes is the pictures inside the PDF. A letter exported from a word processor keeps its text as text, so the words stay sharp. A camera scan is already pixels, so that scan is reduced until the file fits or until another step would make a stamp or a signature unreadable. When the floor sits above 150 KB, keep that file and read the size in the status line. A blurred seal is worse than a file a clerk rejects for size.\n\nUse 150 KB for short application attachments. A report with charts belongs on the 500 KB page. A packet you will email, where the figures should stay closer to the original, belongs on the 1 MB page. The original on disk is not overwritten.',
   'compress-pdf-to-200kb':
     'Two hundred kilobytes covers a short grayscale letter and sometimes three clean pages. It is large enough that body text and a signature can stay sharp, and small enough for a slow mailbox. Color photos of whiteboards will overshoot. Prefer this over 20 KB whenever a person has to read the page. The original is kept if the new file is not actually smaller.',
   'compress-pdf-to-300kb':
     'Three hundred kilobytes suits a four- or five-page text packet, or two careful grayscale scans. It is a poor target for a photo deck; those belong nearer a megabyte if the pictures matter. Use 300 KB when someone said “a few hundred kilobytes” and the source is mostly words. The compressor will not throw away the text to hit the number. Files already under 300 KB should be left alone.',
   'compress-pdf-to-500kb':
-    'Five hundred kilobytes fits a short report with a couple of images, or about six grayscale scan pages. It is large next to a 100 KB form and small next to a packet of phone photos. Choose it when the figures matter and nobody demanded a tiny cap. Recommended strength is usually enough. Strong is for when images, not fonts, are still pushing you over the line.',
+    'Five hundred kilobytes is a working size for a short report: several pages of text plus two or three figures, or about six grayscale scans of ordinary pages. It is roomy next to a 150 KB form and tight next to a set of phone photos pasted into a PDF. Charts and line diagrams usually survive here because the byte budget can keep edges. A full-bleed color photograph on every page will not.\n\nPick 500 KB when someone asked for about half a megabyte, or when a 2 MB scan is rude but the pictures still need to be recognizable. Start from the original export. If the PDF is already under 500 KB, do not run it again. Recompressing a small file does not add detail.\n\nThis is the wrong page for a passport photo, which is an image preset, and the wrong page for a 100 KB upload box. When the only goal is a lighter email file and the figures should stay closer to the original, use the 1 MB page. When the form printed 150 KB or “under 200 KB”, use the 150 KB page instead of hoping 500 KB will be accepted.',
   'compress-pdf-to-1mb':
-    'One megabyte holds a modest slide export or about ten scan pages that are not huge color photos. It is a comfortable size for mail systems that accept ordinary attachments, without this page inventing a vendor’s cap. Use 1 MB when the packet should feel light and a chart should still look like itself. A file already under a megabyte does not need another pass.',
+    'One megabyte holds a modest slide export or roughly ten scan pages that are not huge color photos. Choose it when a packet should feel light in an inbox and a chart should still look like itself. It is larger than the 150 KB and 500 KB form targets on purpose. Do not use it to satisfy a portal that printed 200 KB on the form.\n\nA file that is already under 1 MB does not need this page. A 40 MB photo PDF moves toward 1 MB only by making the photos smaller. Text that was real text stays text. If the “text” is a photograph of a page, it shrinks like a photo. Read one heading and one figure after download. If the figure is mush, stop at the higher size the tool reached instead of exporting again.\n\nOne megabyte is also a practical target before you attach a PDF to mail or a chat when you want the send to be quick. This page does not invent a vendor’s maximum. For a longer photo packet, the 2 MB page leaves more of the picture intact. For a half-megabyte report, use 500 KB.',
   'compress-pdf-to-2mb':
     'Two megabytes is enough for a longer scanned packet or a short photo essay inside a PDF. Recommended compression cleans phone photos here without the brittle look of a tiny target. Use 2 MB for something you will read on a laptop, not for a form that asked for a stamp-sized upload. Efficient text pages will barely move, and that is the correct outcome.',
   'compress-pdf-to-5mb':
@@ -230,24 +230,46 @@ const CUSTOM_SIZE_FAQS: Record<string, Faq[]> = {
   ],
   'compress-image-to-100kb': [
     {
-      q: 'How do I compress an image to 100 KB without noticeable loss in quality?',
-      a: 'Drop your image into the compressor. At 100 KB, photographic details, colors, and textures remain sharp. Weesize balances downscaling and encoding quality right on your device.',
+      q: 'What kind of photo actually fits in 100 KB?',
+      a: 'A column photo: a headshot, a listing image, or a picture in an article. The browser starts from a 1920 px edge and searches JPEG quality. A dense screenshot or a 12-megapixel phone shot has to be scaled down before it will land near 100 KB.',
     },
     {
-      q: 'Why is 100 KB a recommended size for web photos?',
-      a: 'A 100 KB image loads almost instantly even on mobile networks while providing sufficient resolution for column photos, product images, and article headers.',
+      q: 'Should I use the 100 KB image page for an SSC or passport photo?',
+      a: 'No. SSC candidate photos are 20 to 50 KB and have the SSC preset. India Passport Seva photos may be up to 300 KB, square, on a white background, and have their own preset. This page is the column-photo ceiling.',
     },
     {
-      q: 'Can a large 5 MB or 10 MB smartphone photo shrink to 100 KB?',
-      a: 'Yes. Modern smartphones take photos with 12 to 48 megapixels that take up 5 MB to 15 MB. Weesize safely scales the image dimensions to web resolutions, achieving a 95%+ size reduction to reach 100 KB.',
+      q: 'Why would a PNG miss 100 KB when a JPEG makes it?',
+      a: 'PNG does not throw detail away with a quality slider, so a photograph stays heavy until the pixel count collapses. Convert with PNG to JPG first when the destination accepts JPEG, then aim at 100 KB.',
     },
     {
-      q: 'Does Weesize store or log my photos?',
-      a: 'Never. All compression runs client-side inside your browser sandbox. No photo is ever sent to or stored on any server.',
+      q: 'Is the photo uploaded to reach 100 KB?',
+      a: 'No. Scaling and encoding happen in this browser. The original stays on disk, and the new JPEG does not keep the camera GPS block.',
     },
     {
-      q: 'Will this tool work on mobile phones?',
-      a: 'Yes. The tool runs smoothly on iPhone, iPad, Android phones, tablets, and desktop computers directly in any modern browser.',
+      q: 'What if the status line stops above 100 KB?',
+      a: 'That file is the smallest readable pass the tool would make. Crop tighter or accept the higher size. Do not switch to JPG to PNG hoping for fewer bytes. PNG is usually larger.',
+    },
+  ],
+  'resize-image-to-50kb': [
+    {
+      q: 'How does resize-to-50 KB differ from compress-to-50 KB?',
+      a: 'This page scales pixel dimensions until a JPEG can fit under 50 KB, starting from a 1920 px working edge and stepping down. It is the page for a small upload box, not a gentle pass over a print-resolution original.',
+    },
+    {
+      q: 'Is 50 KB the right target for an SSC candidate photo?',
+      a: 'SSC photos sit between 20 KB and 50 KB, so 50 KB is the top of that window, not the whole rule. Use the SSC preset page for the pixel band and the file-size band together, then come here only for the byte ceiling.',
+    },
+    {
+      q: 'Will resizing to 50 KB ruin a passport photo?',
+      a: 'A Passport Seva photo is allowed up to 300 KB and wants a square frame. Crushing it to 50 KB throws away detail the office did not ask you to throw away. Use the India passport preset instead.',
+    },
+    {
+      q: 'Can the resized JPEG still come back over 50 KB?',
+      a: 'Yes. If another step would turn the subject into blocks, the tool stops and shows the size it reached. Keep the large original so you can crop and try once. The download is not stored after you close the tab.',
+    },
+    {
+      q: 'Does this resize upload the picture?',
+      a: 'No. The browser scales and encodes on this device. Nothing is sent to a server, and the camera original on disk is left alone.',
     },
   ],
   'compress-image-to-200kb': [
@@ -328,7 +350,16 @@ export const pdfSizeSeeds: Seed[] = PDF_SIZE_SLUGS.map((slug) => {
       `Compare the downloaded size with ${name}, then read a heading and a signature. Legibility outranks the exact number.`,
     ),
     faqs: CUSTOM_SIZE_FAQS[slug],
-    related: ['compress-pdf', 'compress-image', 'pdf-to-jpg', 'repair-pdf', 'merge-pdf', 'split-pdf'],
+    related: [
+      'compress-pdf',
+      'compress-image',
+      'pdf-to-jpg',
+      'repair-pdf',
+      'merge-pdf',
+      ...(slug === 'compress-pdf-to-150kb' ? ['compress-pdf-to-500kb', 'compress-pdf-to-1mb'] : []),
+      ...(slug === 'compress-pdf-to-500kb' ? ['compress-pdf-to-150kb', 'compress-pdf-to-1mb'] : []),
+      ...(slug === 'compress-pdf-to-1mb' ? ['compress-pdf-to-150kb', 'compress-pdf-to-500kb', 'compress-pdf-to-2mb'] : []),
+    ],
     neighbors: ['compress-pdf', ...neighbors(slug, PDF_SIZE_SLUGS)],
     guides: ['guides/why-is-my-pdf-so-large', 'guides/reduce-pdf-size-without-losing-quality', 'guides/is-it-safe-to-upload-pdfs'],
     intent: 'transactional',
@@ -366,7 +397,7 @@ const IMAGE: Record<string, { h1: string; kb?: number; mime?: Seed['presetMime']
     h1: 'Compress image to 100 KB',
     kb: 100,
     keyword: 'compress image to 100kb',
-    essay: 'One hundred kilobytes is a normal budget for a column photo. A 1600-pixel JPEG of an ordinary scene can land near it. A dense screenshot may not. Read any text in the picture after download. If you cannot, the target was too low for that shot.',
+    essay: 'One hundred kilobytes is a normal budget for one column photo: a headshot on a profile, a picture in an article, a listing image. The browser starts from a 1920 pixel working edge and searches JPEG quality. An ordinary scene often lands near 100 KB once the long edge is in that range. A dense screenshot of text, foliage, or a 12-megapixel phone photo will not, until the dimensions come down. The status line is the size that was written, including when it stops above 100 KB.\n\nUse 100 KB when the form says 100 KB, or when you are publishing a photo and want it light. Do not use it for an SSC candidate photo: that window is 20 to 50 KB and has its own preset. Do not use it for an India Passport Seva photo: that file may be up to 300 KB, it is square, and it has its own preset. A signature is also the wrong job. Signatures have their own resizer.\n\nOne hundred kilobytes is JPEG or WebP territory. A PNG of a photo usually cannot hit 100 KB without becoming tiny, because PNG does not throw detail away with a quality slider. Convert with PNG to JPG first if the destination accepts JPEG. The new file does not include the camera’s GPS block. The original on disk stays until you overwrite it yourself.',
   },
   'compress-image-to-200kb': {
     h1: 'Compress image to 200 KB',
@@ -431,7 +462,7 @@ const IMAGE: Record<string, { h1: string; kb?: number; mime?: Seed['presetMime']
     h1: 'Resize image to 50 KB',
     kb: 50,
     keyword: 'resize image to 50kb',
-    essay: 'Fifty kilobytes of resized image is a small web graphic. You lose the ability to crop later. If you might print, keep the large file and only send the resized one. Neither copy is stored after you close the tab.',
+    essay: 'Resize image to 50 KB means the picture gets fewer pixels until a JPEG can fit. It is not a gentle nudge on a 4000-pixel photo. The browser starts at a 1920 pixel working edge and steps the long edge down, searching quality between each pass. A simple photo can fit once that edge is well under the camera original. A busy background or fine text needs more bytes, so the tool may stop above 50 KB rather than turn the subject into blocks.\n\nFifty kilobytes is a common ceiling on small upload boxes, and it is the top of the SSC candidate photo window (20 KB to 50 KB, JPEG). If you are filling that form, the SSC preset page has the pixel band and the file-size band together. A passport photo is a different rule: India Passport Seva allows up to 300 KB and wants a square frame, so do not crush a passport photo to 50 KB only because this page exists.\n\nResize when you will not need to crop again later. Keep the large original. The download is a new file, and neither copy is stored after you close the tab. If the form allows 100 KB, use Compress image to 100 KB and keep more detail. JPG to PNG will not help: a PNG of this photo is usually larger, not smaller.',
   },
   'resize-image-to-100kb': {
     h1: 'Resize image to 100 KB',
@@ -527,7 +558,15 @@ export const imageSizeSeeds: Seed[] = IMAGE_SIZE_SLUGS.map((slug) => {
       `Open the ${copy.h1} download beside the original. Ringing edges mean you should use a larger target.`,
     ),
     faqs: CUSTOM_SIZE_FAQS[slug],
-    related: ['compress-image', 'jpg-to-pdf', 'compress-pdf', 'png-to-jpg', 'jpg-to-webp', 'webp-to-jpg'],
+    related: [
+      'compress-image',
+      'jpg-to-pdf',
+      'compress-pdf',
+      'png-to-jpg',
+      'jpg-to-webp',
+      ...(slug === 'compress-image-to-100kb' ? ['resize-image-to-50kb', 'presets/ssc-photo', 'presets/india-passport-photo', 'jpg-to-png'] : []),
+      ...(slug === 'resize-image-to-50kb' ? ['compress-image-to-100kb', 'presets/ssc-photo', 'presets/india-passport-photo', 'jpg-to-png'] : []),
+    ],
     neighbors: ['compress-image', ...neighbors(slug, IMAGE_SIZE_SLUGS)],
     guides: ['guides/best-image-format-for-the-web', 'guides/shrink-photos-for-applications', 'guides/compress-images-for-email'],
     intent: 'transactional',

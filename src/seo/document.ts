@@ -1,6 +1,7 @@
 import { brand, brandName, brandOrigin, brandSlug } from '../brand';
 import { sponsorSlotHtml } from '../shell/sponsor-slot';
 import { faviconSvg, markColor, markFlat, markMono, markReversed } from './marks';
+import { hasSoftwareApplication, introHtml, specRows } from './specs';
 
 export type PageKind =
   | 'home'
@@ -57,9 +58,22 @@ export interface SeoPage {
   sources: SourceNote[];
   presetKb?: number;
   presetMime?: 'image/jpeg' | 'image/png' | 'image/webp';
+  /** Preferred URL when this address is a thin alias. The route still works. */
+  canonicalPath?: string;
 }
 
-export const UPDATED = '2026-09-27';
+export function formatUpdated(iso: string): string {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+  if (!match) return iso;
+  const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const month = months[Number(match[2]) - 1];
+  if (!month) return iso;
+  return `${Number(match[3])} ${month} ${match[1]}`;
+}
+
+function pageUrl(page: SeoPage): string {
+  return absolute(page.canonicalPath ?? page.path);
+}
 
 export function pageTitle(h1: string, name = brandName()): string {
   const titled = `${h1} — ${name}`;
@@ -160,9 +174,30 @@ export function jsonLd(page: SeoPage, crumbs: Array<{ name: string; path: string
       name: page.h1,
       applicationCategory: 'UtilitiesApplication',
       operatingSystem: 'Any (web browser)',
-      url: absolute(page.path),
+      url: pageUrl(page),
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
       featureList: [page.subtitle, ...page.points],
+      isAccessibleForFree: true,
+      browserRequirements: 'Requires JavaScript. No upload.',
+    });
+  }
+  if (hasSoftwareApplication(page)) {
+    const rows = specRows(page);
+    graph.push({
+      '@type': 'SoftwareApplication',
+      name: page.h1,
+      applicationCategory: 'UtilitiesApplication',
+      operatingSystem: 'Web browser',
+      url: pageUrl(page),
+      description: page.description,
+      dateModified: page.updated,
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
+      featureList: rows.map((row) => `${row.label}: ${row.value}`),
+      additionalProperty: rows.map((row) => ({
+        '@type': 'PropertyValue',
+        name: row.label,
+        value: row.value,
+      })),
       isAccessibleForFree: true,
       browserRequirements: 'Requires JavaScript. No upload.',
     });
@@ -209,7 +244,7 @@ export function landingHead(page: SeoPage, crumbs: Array<{ name: string; path: s
       return last ? `<span aria-current="page">${escapeHtml(crumb.name)}</span>` : `<a href="${href}">${escapeHtml(crumb.name)}</a>`;
     })
     .join('<span aria-hidden="true"> / </span>');
-  const byline = page.kind === 'guide' ? `<p class="guide-byline">Updated September 2026 · 6 min read</p>` : '';
+  const byline = page.kind === 'guide' ? `<p class="guide-byline">Updated ${escapeHtml(formatUpdated(page.updated))} · 6 min read</p>` : '';
   return `<nav class="crumbs" aria-label="Breadcrumb">${trail}</nav><h1>${escapeHtml(page.h1)}</h1>${byline}<p class="lede">${escapeHtml(page.subtitle)}</p>`;
 }
 
@@ -282,7 +317,8 @@ function compareTableHtml(page: SeoPage): string {
 }
 
 export function landingRest(page: SeoPage, linkLabel: (path: string) => string): string {
-  if (page.kind === 'home' || page.kind === 'tools') return homeLinks(page, linkLabel);
+  if (page.kind === 'home' || page.path === 'tools') return homeLinks(page, linkLabel);
+  const intro = introHtml(page);
   const steps = page.steps.map((step, index) => `<li><strong>${index + 1}.</strong> ${escapeHtml(step)}</li>`).join('');
   const points = page.points.map((point) => `<li>${escapeHtml(point)}</li>`).join('');
   const faqs = page.faqs.map((faq) => `<details><summary>${escapeHtml(faq.q)}</summary><p>${escapeHtml(faq.a)}</p></details>`).join('');
@@ -299,7 +335,10 @@ export function landingRest(page: SeoPage, linkLabel: (path: string) => string):
     .join('');
   const presetId = page.path.startsWith('presets/') ? page.path.slice('presets/'.length) : '';
   const sponsor = presetId ? sponsorSlotHtml('preset', presetId) : '';
-  const about = `<details class="fold"><summary>About this tool</summary>${paragraphs}${sources}<ul>${points}</ul></details>`;
+  const openEssay = page.kind === 'size' || page.kind === 'convert' || page.path.startsWith('presets/');
+  const about = openEssay
+    ? `<details class="fold"><summary>Checks</summary>${sources}<ul>${points}</ul></details>`
+    : `<details class="fold"><summary>About this tool</summary>${paragraphs}${sources}<ul>${points}</ul></details>`;
   const faq = `<details class="fold"><summary>FAQ</summary>${faqs}</details>`;
   const tryBox = page.toolId ? `<div class="try-box"><h3>Try it now</h3><p>Compress or convert your document right in your browser with zero upload.</p><p><a class="btn quiet" href="/${page.toolId}">Open ${escapeHtml(page.h1)} tool →</a></p></div>` : '';
   const toc = `<aside class="guide-toc"><h3>Contents</h3><nav><a href="#how-to">How to use</a><a href="#about-guide">Guide overview</a><a href="#questions">Questions</a></nav></aside>`;
@@ -311,12 +350,14 @@ export function landingRest(page: SeoPage, linkLabel: (path: string) => string):
     ? `<div class="try-box"><strong>Privacy summary:</strong> Your files never leave your device. Weesize processes everything locally using client-side JavaScript and WebAssembly with zero analytics or cloud telemetry.</div><section><h2>1. Local device processing</h2>${paragraphs}</section><section><h2>2. Verification & sources</h2>${sources}<ul>${points}</ul></section><section><h2>3. Frequently asked questions</h2>${faqs}</section>`
     : page.path === 'about'
     ? `<section class="about-section"><h2>About ${escapeHtml(brandName())}</h2>${paragraphs}<div class="social-links-row" style="margin: 24px 0; display: flex; gap: 12px; flex-wrap: wrap;"><a class="btn outline" href="${escapeHtml(brand.repoUrl)}" target="_blank" rel="noopener">GitHub: Ansochacko/weesize</a><a class="btn outline" href="${escapeHtml(brand.social.instagram)}" target="_blank" rel="noopener">Instagram: @weesize</a></div><h2>Key Principles</h2><ul>${points}</ul><h2>Frequently asked questions</h2>${faqs}</section>`
+    : page.kind === 'compare' && page.path.startsWith('compare/')
+    ? `<section class="compare-section"><h2>Direct comparison: ${escapeHtml(page.h1)}</h2><p class="lede">Where the file is processed, how size is chosen, and what stays free.</p>${compareTableHtml(page)}<div class="try-box"><h3>Run it on this device</h3><p>Compress, merge, and resize without sending the file to a server.</p><p><a class="btn primary" href="/compress-pdf">Compress PDF</a> <a class="btn quiet" href="/tools">All tools</a></p></div><h2>What actually differs</h2>${paragraphs}<h2>Key Architectural Points</h2><ul>${points}</ul><h2>Frequently asked questions</h2>${faqs}</section>`
     : page.kind === 'compare'
-    ? `<section class="compare-section"><h2>Direct comparison: ${escapeHtml(page.h1)}</h2><p class="lede">See how ${escapeHtml(brandName())} compares on privacy, speed, limits, and file handling.</p>${compareTableHtml(page)}<div class="try-box"><h3>Try the private alternative</h3><p>Compress, merge, and organize PDFs right in your browser with zero file upload.</p><p><a class="btn primary" href="/compress-pdf">Try Compress PDF →</a> <a class="btn quiet" href="/tools">Explore all tools</a></p></div><h2>Architecture & Privacy Analysis</h2>${paragraphs}<h2>Key Architectural Points</h2><ul>${points}</ul><h2>Frequently asked questions</h2>${faqs}</section>`
+    ? `<section class="compare-section"><h2>Switch without uploading</h2><p class="lede">Pick the local job. ${escapeHtml(brandName())} does not receive the file.</p><p class="link-row"><a href="/compress-pdf">Compress PDF</a><a href="/compress-pdf-to-150kb">PDF to 150 KB</a><a href="/compress-pdf-to-500kb">PDF to 500 KB</a><a href="/compress-pdf-to-1mb">PDF to 1 MB</a><a href="/merge-pdf">Merge PDF</a><a href="/split-pdf">Split PDF</a><a href="/compress-image">Compress image</a><a href="/resize-image-to-50kb">Resize image to 50 KB</a><a href="/jpg-to-png">JPG to PNG</a><a href="/signature-resizer">Signature resizer</a><a href="/presets/ssc-photo">SSC photo</a><a href="/presets/india-passport-photo">India passport photo</a></p><h2>Which tool replaces which job</h2>${paragraphs}<h2>What you keep</h2><ul>${points}</ul><h2>Frequently asked questions</h2>${faqs}</section>`
     : page.path === 'advertise'
     ? `<section class="about-section"><h2>Direct sponsorships</h2>${paragraphs}<h2>Placements</h2><ul>${points}</ul><h2>Questions</h2>${faqs}</section>`
-    : `${sponsor}<p class="how-row">${page.steps.map((step, index) => `<span><strong>${index + 1}</strong> ${escapeHtml(step)}</span>`).join('')}</p>${about}${faq}`;
-  return `${body}
+    : `${sponsor}${openEssay ? `<section class="page-essay">${paragraphs}</section>` : ''}<p class="how-row">${page.steps.map((step, index) => `<span><strong>${index + 1}</strong> ${escapeHtml(step)}</span>`).join('')}</p>${about}${faq}`;
+  return `${intro}${body}
 <p class="link-row">${related}</p>${neighbors ? `<p class="link-row">${neighbors}</p>` : ''}${guides ? `<p class="link-row">${guides}</p>` : ''}
 <p class="updated">Last updated ${escapeHtml(page.updated)}.</p>${page.kind === 'brand' || page.kind === 'press' ? brandKit() : ''}`;
 }
@@ -420,7 +461,7 @@ export function metaBlock(page: SeoPage, group: SeoPage[]): string {
   return `<title>${escapeHtml(page.title)}</title>
 <meta name="description" content="${escapeHtml(page.description)}" />
 <meta name="robots" content="${robots}" />
-<link rel="canonical" href="${absolute(page.path)}" />
+<link rel="canonical" href="${pageUrl(page)}" />
 ${hreflangLinks(page, group)}
 <meta property="og:type" content="${page.kind === 'guide' ? 'article' : 'website'}" />
 <meta property="og:title" content="${escapeHtml(page.title)}" />
