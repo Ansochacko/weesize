@@ -510,7 +510,7 @@ Connect with our project on GitHub (https://github.com/Ansochacko/weesize) and I
       'Official brand assets are available under permissive licenses.',
       'Do not distort or recolor the brand mark.',
     ),
-    related: ['press', 'privacy', 'compress-pdf', 'guides', 'sitemap', 'tools'],
+    related: ['press', 'privacy', 'advertise', 'compress-pdf', 'guides', 'sitemap', 'tools'],
     intent: 'navigational',
     priority: 3,
     keywords: [`${brandName().toLowerCase()} logo`, `${brandName().toLowerCase()} brand`],
@@ -530,10 +530,53 @@ Connect with our project on GitHub (https://github.com/Ansochacko/weesize) and I
       'All processing runs client-side in the browser.',
       'Verify the offline test anytime.',
     ),
-    related: ['brand', 'privacy', 'compress-pdf', 'guides/is-it-safe-to-upload-pdfs', 'sitemap', 'tools'],
+    related: ['brand', 'privacy', 'advertise', 'compress-pdf', 'guides/is-it-safe-to-upload-pdfs', 'sitemap', 'tools'],
     intent: 'navigational',
     priority: 3,
     keywords: [`${brandName().toLowerCase()} press`, 'weesize press kit'],
+  },
+  {
+    path: 'advertise',
+    kind: 'legal',
+    h1: 'Advertise on Weesize',
+    keyword: 'advertise on weesize',
+    title: 'Advertise on Weesize — Weesize',
+    description: 'Sponsor a privacy-first file tool. Files stay on your device. Direct, labelled placements. No third-party ad script.',
+    essay: `Weesize is where people resize exam photos, visa photos, signatures, and PDFs to the exact size a form prints. The promise on every one of those pages is that nothing is uploaded. A script from an ad network would call other servers on the same page where someone opens a passport scan or a signature. Weesize does not load that script.
+
+The slot that does exist is first-party and static. It is a few lines of HTML in this repository: the word Sponsored, one sentence, and one link. There is no pixel, no cookie, no bid, and no tag that phones home. When the list of creatives is empty, which is how the site ships, the slot is not rendered. An empty slot does not request anything.
+
+Two placements are available when a maintainer adds a creative.
+
+A below-result sponsor sits under the finished file, after the download button. It is the same on every tool result, so it suits a standing offer: a print shop, a form checklist, or a public notice that can live next to a private tool.
+
+A preset sponsor sits on one exam or visa page for a season. IBPS, CUET, NTPC, OCI, and the visa windows are the pages people open with a deadline. A note there should name that form and that window, then go away when the window closes. It does not see the file.
+
+This is a poor fit for anything that needs to read the document, fingerprint the visitor, or inject a rotating tag. It is a good fit for a sentence you would be willing to put your name on, next to a tool that refuses to upload.
+
+To ask for a placement, open an issue on https://github.com/Ansochacko/weesize with the sentence, the link, the pages, and the dates. A maintainer adds the creative in the open source. Until that change is published, visitors still see no sponsor block.`,
+    steps: [
+      'Read the two placement shapes and the privacy limit on this page.',
+      'Open a GitHub issue with the sentence, the link, the pages, and the dates.',
+      'Wait for the static creative. Until it is published, the slot stays hidden.',
+    ],
+    points: [
+      'Below the finished file: one labelled line, shown only when a creative is configured.',
+      'On one preset during an exam or visa window: a labelled note for that page only.',
+      'Ordinary HTML in this repository. No ad-network script, pixel, cookie, or bid request.',
+    ],
+    facts: [
+      'An empty Weesize sponsor slot draws nothing and contacts nobody. The shipped configuration is empty.',
+      'A configured slot is a static sentence and a link, labelled Sponsored, with no measurement script attached.',
+      'The slot is the wrong place for a tool that must see the PDF, the photo, or the signature.',
+      'Check the page source after a change: one aside, one anchor, and no new script host.',
+      'You can read this page with Wi-Fi off. It does not fetch an ad.',
+    ],
+    related: ['privacy', 'press', 'presets/ibps-po-photo', 'presets/cuet-ug-photo', 'presets/rrb-ntpc-signature', 'presets/germany-schengen-visa-photo', 'id-photo', 'signature-resizer'],
+    guides: ['guides/is-it-safe-to-upload-pdfs', 'guides/how-to-check-a-tool-does-not-upload'],
+    intent: 'informational',
+    priority: 2,
+    keywords: ['advertise on weesize', 'sponsor weesize', 'privacy friendly sponsorship'],
   },
   {
     path: 'sitemap',

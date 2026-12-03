@@ -6,6 +6,7 @@ import { sizeBar } from '../lib/size-bar';
 import { previewFirstPage } from '../lib/pdf';
 import { stageBytes } from '../lib/session';
 import { navigate } from '../router';
+import { mountSponsorSlot } from '../shell/sponsor-slot';
 
 export interface ResultFile {
   name: string;
@@ -72,6 +73,7 @@ export function showResult(panel: HTMLElement, options: ResultOptions): void {
   const again = el('button', { class: 'btn quiet text-link-btn', type: 'button' }, [iconElement('undo', { size: 16, className: 'icon-inline' }), ' Start over']);
   const actions = el('div', { class: 'action-row' }, [download, check, again]);
   host.append(card, actions);
+  mountSponsorSlot(host, 'below-result');
   if (only) {
     const chain = el('div', { class: 'chain' }, [el('p', undefined, ['Use this file in another tool'])]);
     const row = el('div', { class: 'suggest' });

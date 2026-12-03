@@ -23,7 +23,9 @@ describe('requirement presets', () => {
       expect(entry.requirements.notes).toContain('PLACEHOLDER');
       expect(isPublicRequirement(entry)).toBe(false);
     }
-    expect(publicRequirements().length).toBe(19);
+    expect(publicRequirements().length).toBe(32);
+    const ids = publicRequirements().map((preset) => preset.id);
+    expect(new Set(ids).size).toBe(ids.length);
     for (const preset of publicRequirements()) {
       expect(isPublicRequirement(preset)).toBe(true);
       expect(preset.sourceUrl.startsWith('https://') || preset.sourceUrl.startsWith('http://')).toBe(true);
@@ -43,6 +45,15 @@ describe('requirement presets', () => {
 
     const jee = searchRequirements('JEE Main signature');
     expect(jee.some((p) => p.id === 'jee-main-signature')).toBe(true);
+
+    expect(searchRequirements('IBPS PO photo').some((p) => p.id === 'ibps-po-photo')).toBe(true);
+    expect(searchRequirements('CUET UG signature').some((p) => p.id === 'cuet-ug-signature')).toBe(true);
+    expect(searchRequirements('OCI card photo').some((p) => p.id === 'oci-card-photo')).toBe(true);
+    expect(searchRequirements('RRB NTPC signature').some((p) => p.id === 'rrb-ntpc-signature')).toBe(true);
+    expect(searchRequirements('UAE visa photo').some((p) => p.id === 'uae-visa-photo')).toBe(true);
+    expect(searchRequirements('Germany Schengen').some((p) => p.id === 'germany-schengen-visa-photo')).toBe(true);
+    expect(searchRequirements('Australia visa').some((p) => p.id === 'australia-visa-photo')).toBe(true);
+    expect(publicRequirements().some((p) => p.id === 'india-passport-photo')).toBe(true);
   });
 
   it('parses custom typed form rules into a valid requirement', () => {

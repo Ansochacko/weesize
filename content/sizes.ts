@@ -393,6 +393,13 @@ const IMAGE: Record<string, { h1: string; kb?: number; mime?: Seed['presetMime']
     keyword: 'compress jpg to 20kb',
     essay: 'This page keeps the output as JPEG and aims at 20 KB, which forces a small pixel size. Use it for a thumbnail you will never zoom. A JPEG of a page of text will not stay sharp. If you needed PNG, use the PNG page instead.',
   },
+  'compress-jpg-to-30kb': {
+    h1: 'Compress JPG to 30 KB',
+    kb: 30,
+    mime: 'image/jpeg',
+    keyword: 'compress jpg to 30kb',
+    essay: 'Thirty kilobytes is a JPEG people type when an older exam bulletin, a coaching form, or a small avatar box says “around 30 KB” and means a photograph rather than a PDF. A signature can live here with the strokes still dark. A full face at passport size usually cannot, and the encoder should stop above 30 KB instead of turning ears into blocks. Keep the output as JPEG. If the form allows 50 KB or 200 KB, use that larger page. This one is for the narrow ceiling.',
+  },
   'compress-jpg-to-50kb': {
     h1: 'Compress JPG to 50 KB',
     kb: 50,
@@ -432,11 +439,23 @@ const IMAGE: Record<string, { h1: string; kb?: number; mime?: Seed['presetMime']
     keyword: 'resize image to 100kb',
     essay: 'Resizing toward 100 KB suits a content image that should stay recognizable at a column width. A dense screenshot may stop above the goal because the pixels are the content. That stop is more useful than a blurry file that technically matched.',
   },
+  'resize-signature-to-10kb': {
+    h1: 'Resize signature to 10 KB',
+    kb: 10,
+    keyword: 'resize signature to 10kb',
+    essay: 'Ten kilobytes is the floor on several Indian exam signature boxes, including IBPS, where the file must also stay under 20 KB. A signature JPEG under 10 KB is often an empty crop or a stroke so thin the form rejects it. This page aims at 10 KB so you can see whether the ink survives that floor. If the strokes break, move up toward 15 or 20 KB on the 20 KB page. Do not use 10 KB for a face.',
+  },
   'resize-signature-to-20kb': {
     h1: 'Resize signature to 20 KB',
     kb: 20,
     keyword: 'resize signature to 20kb',
     essay: 'Resize your photographed or scanned signature to under 20 KB. Automatically crops around ink, whitens paper background, darkens pen strokes, and hits exact form specifications on-device.',
+  },
+  'resize-signature-to-30kb': {
+    h1: 'Resize signature to 30 KB',
+    kb: 30,
+    keyword: 'resize signature to 30kb',
+    essay: 'Thirty kilobytes is the bottom of the RRB NTPC signature window, which runs from 30 KB to 49 KB, and it is also the old upper edge some NTA exams used. A banking signature prepared for 10–20 KB is too light for NTPC. This page pushes a black-ink scan to about 30 KB without blowing it up into a photograph of the whole desk. If the notice says 49 KB is the ceiling, stop inside that band. If it says 50 KB, the 50 KB signature page has more room.',
   },
   'resize-signature-to-50kb': {
     h1: 'Resize signature to 50 KB',

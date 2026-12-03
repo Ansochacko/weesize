@@ -47,7 +47,7 @@ describe('seo pages', () => {
 
   it('has no orphan indexable pages and no broken internal links', () => {
     const byPath = new Map(pages.map((page) => [page.path, page]));
-    const footer = pages.filter((page) => page.kind === 'tool' || ['guides', 'privacy', 'brand', 'sitemap', 'press', 'tools'].includes(page.path)).map((page) => page.path);
+    const footer = pages.filter((page) => page.kind === 'tool' || ['guides', 'privacy', 'brand', 'sitemap', 'press', 'tools', 'advertise'].includes(page.path)).map((page) => page.path);
     const links = new Map<string, string[]>();
     for (const page of pages) {
       const out = [...page.related, ...page.neighbors, ...page.guides, ...footer];
