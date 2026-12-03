@@ -3,7 +3,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { brand, brandName, brandOrigin } from '../src/brand.ts';
 import { AWAITING_OFFICIAL_SOURCES, englishPages, indexablePages, LOCALES } from '../content/site.ts';
-import { breadcrumb, escapeHtml, jsonLd, landingHead, landingRest, UPDATED } from '../src/seo/document.ts';
+import { breadcrumb, escapeHtml, jsonLd, landingHead, landingRest, UPDATED, verificationTags } from '../src/seo/document.ts';
 import { toolIcons } from '../src/lib/icons.ts';
 import { activeToolsCount, CATEGORIES, popularTools, toolsIn, type ToolInfo } from '../src/tools/registry.ts';
 import { lockupHorizontal } from '../src/assets/brand/lockup.ts';
@@ -42,7 +42,7 @@ function footer(): string {
   if (brand.repoUrl) extras.push(`<a href="${escapeHtml(brand.repoUrl)}" target="_blank" rel="noopener">GitHub</a>`);
   if (brand.social.instagram) extras.push(`<a href="${escapeHtml(brand.social.instagram)}" target="_blank" rel="noopener">Instagram</a>`);
   const extra = extras.length ? `<p class="foot-extra">${extras.join(' · ')}</p>` : '';
-  return `<div class="wrap foot-inner"><div class="foot-brand-block"><p class="foot-brand-name"><strong>${escapeHtml(brandName())}</strong></p><p class="foot-tag">${escapeHtml(brand.tagline)}</p>${extra}</div><nav class="foot-nav" aria-label="Footer tools"><h2>Tools</h2><a href="/compress-pdf">Compress PDF</a><a href="/compress-image">Compress image</a><a href="/signature-resizer">Signature resizer</a><a href="/id-photo">ID photo</a><a href="/tools">All tools</a></nav><nav class="foot-nav" aria-label="Convert"><h2>Convert</h2><a href="/jpg-to-pdf">JPG to PDF</a><a href="/pdf-to-jpg">PDF to JPG</a><a href="/heic-to-jpg">HEIC to JPG</a><a href="/png-to-jpg">PNG to JPG</a></nav><nav class="foot-nav" aria-label="Company"><h2>Company</h2><a href="/about">About</a><a href="/guides">Guides</a><a href="/brand">Brand</a><a href="/press">Press</a><a href="${escapeHtml(brand.repoUrl)}" target="_blank" rel="noopener">GitHub</a><a href="${escapeHtml(brand.social.instagram)}" target="_blank" rel="noopener">Instagram</a></nav><nav class="foot-nav" aria-label="Legal"><h2>Legal</h2><a href="/privacy">Privacy</a><a href="/sitemap">Sitemap</a></nav></div><div class="wrap foot-bar"><p>© 2026 ${escapeHtml(brandName())}. Processed on your device.</p><p>English</p></div>`;
+  return `<div class="wrap foot-inner"><div class="foot-brand-block"><p class="foot-brand-name"><strong>${escapeHtml(brandName())}</strong></p><p class="foot-tag">${escapeHtml(brand.tagline)}</p>${extra}</div><nav class="foot-nav" aria-label="Footer tools"><h2>Tools</h2><a href="/compress-pdf">Compress PDF</a><a href="/compress-image">Compress image</a><a href="/signature-resizer">Signature resizer</a><a href="/id-photo">ID photo</a><a href="/tools">All tools</a></nav><nav class="foot-nav" aria-label="Convert"><h2>Convert</h2><a href="/jpg-to-pdf">JPG to PDF</a><a href="/pdf-to-jpg">PDF to JPG</a><a href="/heic-to-jpg">HEIC to JPG</a><a href="/png-to-jpg">PNG to JPG</a></nav><nav class="foot-nav" aria-label="Company"><h2>Company</h2><a href="/about">About</a><a href="/guides">Guides</a><a href="/brand">Brand</a><a href="/press">Press</a><a href="${escapeHtml(brand.repoUrl)}" target="_blank" rel="noopener">GitHub</a><a href="${escapeHtml(brand.social.instagram)}" target="_blank" rel="noopener">Instagram</a></nav><nav class="foot-nav" aria-label="Legal"><h2>Legal</h2><a href="/privacy">Privacy</a><a href="/advertise">Advertise</a><a href="/sitemap">Sitemap</a></nav></div><div class="wrap foot-bar"><p>© 2026 ${escapeHtml(brandName())}. Processed on your device.</p><p>English</p></div>`;
 }
 
 function paint(pagePath: string): string {
@@ -72,10 +72,7 @@ function paint(pagePath: string): string {
     .slice(0, 3)
     .map((file) => `<link rel="preload" href="/assets/${file}" as="font" type="font/woff2" crossorigin>`)
     .join('');
-  const verify = [
-    brand.verification.google ? `<meta name="google-site-verification" content="${escapeHtml(brand.verification.google)}">` : '',
-    brand.verification.bing ? `<meta name="msvalidate.01" content="${escapeHtml(brand.verification.bing)}">` : '',
-  ].join('');
+  const verify = verificationTags(html);
   const robotsTag = page.noindex ? '<meta name="robots" content="noindex, follow">\n' : '';
   const altXDefault = page.noindex ? '' : `<link rel="alternate" hreflang="x-default" href="${brandOrigin()}/${page.path}" />`;
   html = html.replace('</head>', `${robotsTag}${preload}${verify}${links}${altXDefault}${json}</head>`);
