@@ -1,7 +1,8 @@
 import { brand, brandName } from '../src/brand';
-import { pageTitle, UPDATED, type Faq, type SeoPage } from '../src/seo/document';
+import { pageTitle, type Faq, type SeoPage } from '../src/seo/document';
 import { toolById } from '../src/tools/registry';
 import { targetFromPath } from '../src/seo/routes';
+import { updatedFor } from './lastmod';
 
 function isSoonSlug(slug: string): boolean {
   if (!slug) return false;
@@ -32,6 +33,7 @@ export interface Seed {
   keywords: string[];
   presetKb?: number;
   presetMime?: SeoPage['presetMime'];
+  canonicalPath?: string;
 }
 
 export function faqs(subject: string, facts: [string, string, string, string, string]): Faq[] {
@@ -120,13 +122,14 @@ export function toPage(seed: Seed): SeoPage {
     related: seed.related.filter((item) => !isSoonSlug(item)),
     neighbors: (seed.neighbors ?? []).filter((item) => !isSoonSlug(item)),
     guides: seed.guides ?? [],
-    updated: UPDATED,
+    updated: updatedFor(seed.path, seed.kind),
     intent: seed.intent,
     priority: seed.priority,
     keywords: seed.keywords,
     sources: [],
     ...(seed.presetKb !== undefined ? { presetKb: seed.presetKb } : {}),
     ...(seed.presetMime ? { presetMime: seed.presetMime } : {}),
+    ...(seed.canonicalPath ? { canonicalPath: seed.canonicalPath } : {}),
   };
 }
 

@@ -398,11 +398,17 @@
 }
 
 /* Popular Sizes Grid */
-.home-sizes {
+.home-sizes,
+.home-jobs {
   margin: 48px 0 24px;
 }
 
-.home-sizes h2 {
+.tools-seo .home-jobs {
+  margin-top: 8px;
+}
+
+.home-sizes h2,
+.home-jobs h2 {
   font-size: 20px;
   font-weight: 600;
   margin-bottom: 16px;

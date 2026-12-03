@@ -1,6 +1,7 @@
 import { brand, brandName, brandSlug } from '../src/brand';
 import { comparePath } from '../src/seo/document';
 import { TOOL_SLUG } from '../src/seo/routes';
+import { CORE_JOBS, TOOLS_DESCRIPTION, TOOLS_ESSAY, TOOLS_FAQS, TOOLS_STEPS, TOOLS_SUBTITLE } from '../src/seo/tools-index';
 import { how, localFacts, why, type Seed } from './factory';
 import { GUIDES } from './guides';
 
@@ -30,6 +31,15 @@ const privacyCopy: Array<[string, string, string, string]> = [
   ['local-pdf-tools', 'Local PDF tools', 'compress', 'Local tools that keep every file on your machine. Modern browser-native WebAssembly executes all compression and formatting operations locally.'],
 ];
 
+const CANONICAL_OF: Record<string, string> = {
+  'pdf-tools-that-work-offline': 'offline-pdf-tools',
+  'pdf-compressor-offline': 'offline-pdf-tools',
+  'free-pdf-tools-no-sign-up': 'pdf-tools-no-signup',
+  'secure-pdf-compressor': 'compress-pdf-without-uploading',
+  'private-pdf-tools': 'compress-pdf-without-uploading',
+  'local-pdf-tools': 'compress-pdf-without-uploading',
+};
+
 export const privacySeeds: Seed[] = privacyCopy.map(([path, h1, toolId, essay]) => ({
   path,
   kind: 'privacy',
@@ -52,6 +62,7 @@ export const privacySeeds: Seed[] = privacyCopy.map(([path, h1, toolId, essay]) 
   intent: 'commercial',
   priority: 1,
   keywords: [h1.toLowerCase()],
+  ...(CANONICAL_OF[path] ? { canonicalPath: CANONICAL_OF[path] } : {}),
 }));
 
 const devices: Array<[string, string, string]> = [
@@ -281,13 +292,15 @@ const converts: Array<[string, string, NonNullable<Seed['presetMime']>, string, 
   ['heic-to-jpg', 'HEIC to JPG', 'image/jpeg', 'heic to jpg', 'Convert iPhone camera HEIC photos to standard JPEG directly in your browser. Fast, batch-ready, and 100% private.'],
   ['webp-to-jpg', 'WebP to JPG', 'image/jpeg', 'webp to jpg', 'Convert WebP images to universal JPG format for portals that reject WebP files. Processed locally in seconds.'],
   ['png-to-jpg', 'PNG to JPG', 'image/jpeg', 'png to jpg', 'Convert heavy PNG photos and scans to lightweight JPG format. Reduces file size significantly.'],
-  ['jpg-to-png', 'JPG to PNG', 'image/png', 'jpg to png', 'Convert JPG photos to PNG format locally in your browser with zero upload.'],
   ['webp-to-png', 'WebP to PNG', 'image/png', 'webp to png', 'Convert WebP files to standard PNG format without uploading to any server.'],
   ['avif-to-jpg', 'AVIF to JPG', 'image/jpeg', 'avif to jpg', 'Convert modern AVIF images into standard JPEG format directly on your device.'],
   ['jpg-to-webp', 'JPG to WebP', 'image/webp', 'jpg to webp', 'Convert JPG images to modern WebP format for faster web performance.'],
 ];
 
-export const convertSeeds: Seed[] = converts.map(([path, h1, mime, keyword, essay]) => ({
+const convertSlugs = [...converts.map(([item]) => item), 'jpg-to-png'];
+
+export const convertSeeds: Seed[] = [
+  ...converts.map(([path, h1, mime, keyword, essay]): Seed => ({
   path,
   kind: 'convert',
   h1,
@@ -310,22 +323,197 @@ export const convertSeeds: Seed[] = converts.map(([path, h1, mime, keyword, essa
     `Verify downloaded ${h1.toLowerCase()} image quality before submitting.`,
   ),
   related: ['compress-image', 'jpg-to-pdf', 'compress-pdf', 'signature-resizer'],
-  neighbors: converts.map(([item]) => item).filter((item) => item !== path),
+  neighbors: convertSlugs.filter((item) => item !== path),
   guides: ['guides/best-image-format-for-the-web', 'guides/heic-photos-on-windows', 'guides/shrink-photos-for-applications'],
   intent: 'transactional',
   priority: 1,
   keywords: [keyword],
-}));
+})),
+  {
+    path: 'jpg-to-png',
+    kind: 'convert',
+    h1: 'JPG to PNG',
+    keyword: 'jpg to png',
+    title: 'JPG to PNG – Free, Instant, No Upload | Weesize',
+    description: 'Convert a JPG to PNG in your browser. Lossless, often a larger file, no upload. Free when a tool demands PNG.',
+    toolId: 'compress-images',
+    presetMime: 'image/png',
+    essay: `JPG to PNG writes a PNG of the same pixels. It does not shrink the photo. PNG is lossless, so a photograph that was a few hundred kilobytes as JPEG often becomes several times larger as PNG. Use this page when a form, a slide tool, or an older uploader refuses JPEG and asks for PNG. Do not use it to satisfy a 50 KB or 100 KB ceiling.
+
+A JPEG has no transparent pixels. The PNG will not grow a transparent background; you get an opaque picture. Logos that already need transparency should start as PNG, not as a JPEG you convert. Screenshots of text also survive as PNG, and they get heavier, which is the trade for sharp edges.
+
+If the goal is a smaller file, go the other way: PNG to JPG, or Compress image to 100 KB, or Resize image to 50 KB. Those pages change the encoding or the pixel size. This page only changes the container.
+
+The browser decodes the JPEG and encodes the PNG on this device. Camera location data is not copied into the download. The original JPEG on disk stays until you overwrite it yourself.`,
+    steps: [
+      'Drop the JPEG. This page already sets the output to PNG.',
+      'Let the browser encode the PNG locally. Expect a larger file, not a smaller one.',
+      'Download the PNG. If you needed fewer kilobytes, switch to Compress image or PNG to JPG.',
+    ],
+    points: [
+      'Lossless pixels: nothing is thrown away, which is why the file usually grows.',
+      'No new transparency: a JPEG has no alpha channel to preserve.',
+      'No upload: the encode stays in this tab, and the original file is not overwritten.',
+    ],
+    facts: localFacts(
+      'JPG to PNG',
+      'JPG to PNG changes the container to PNG and does not aim at a kilobyte target.',
+      'Skip JPG to PNG when you are trying to get under a size cap. The PNG is often larger.',
+      'Open the PNG and the JPEG side by side. They should show the same picture, with the PNG heavier.',
+    ),
+    faqs: [
+      {
+        q: 'Will converting a JPG to PNG make it smaller?',
+        a: 'No. PNG keeps every pixel, so a photo that was compressed as JPEG usually gets larger as PNG. If a form wants fewer kilobytes, use Compress image or Resize image to 50 KB instead of this conversion.',
+      },
+      {
+        q: 'When is JPG to PNG the right conversion?',
+        a: 'Use it when the destination rejects JPEG and names PNG, such as a slide tool or an older uploader. It is the wrong page for a 50 KB or 100 KB upload box.',
+      },
+      {
+        q: 'Does the PNG gain a transparent background?',
+        a: 'No. JPEG has no alpha channel. The PNG is an opaque copy of the same picture. A logo that needs transparency should start as a PNG.',
+      },
+      {
+        q: 'Is the JPEG uploaded to convert it to PNG?',
+        a: 'No. The browser decodes and encodes on this device. The original JPEG stays on disk, and camera location data is not copied into the PNG.',
+      },
+      {
+        q: 'What should I open if I need the opposite, a smaller photo?',
+        a: 'Open PNG to JPG when you already have a PNG photograph, or Compress image to 100 KB when you have a size ceiling. Those pages are built to reduce bytes. This one is not.',
+      },
+    ],
+    related: ['png-to-jpg', 'compress-image', 'compress-image-to-100kb', 'resize-image-to-50kb', 'jpg-to-pdf', 'compress-pdf'],
+    neighbors: convertSlugs.filter((item) => item !== 'jpg-to-png'),
+    guides: ['guides/best-image-format-for-the-web', 'guides/shrink-photos-for-applications'],
+    intent: 'transactional',
+    priority: 1,
+    keywords: ['jpg to png', 'convert jpg to png'],
+  },
+];
+
+const iloveAlternative: Seed = {
+  path: 'alternatives/ilovepdf',
+  kind: 'compare',
+  h1: 'iLovePDF alternative',
+  keyword: 'free ilovepdf alternative',
+  title: `Free iLovePDF Alternative, No Upload | ${brandName()}`,
+  description: 'An iLovePDF alternative that compresses, merges, and resizes on your device. Free, no upload, no account, and no watermark.',
+  essay: `People open iLovePDF to compress a PDF, merge a few files, or pull out one page, then stop because the file has to be uploaded before anything happens. This page is the switch: the same kinds of jobs, done in the browser you already have open.
+
+Compress PDF is the local compressor. If the form names a number, open that page before you drop the file: 150 KB for a short grayscale letter, 500 KB for a report with a few figures, 1 MB for a modest scan packet or slide export. Merge PDF and Split PDF handle the packet itself. JPG to PDF is the path when the portal wants one PDF of pictures. A photo is not a PDF job: Compress image to 100 KB is a column photo, Resize image to 50 KB is the small JPEG ceiling, and the SSC and India passport presets carry those offices’ own bands.
+
+You do not get a cloud drive, OCR, or a page-layout editor. Weesize does not retype the document and it does not store it. When the job is rewriting a PDF’s layout, the about page points to BentoPDF, which is a different product. For a side-by-side of where the bytes go, read Weesize vs iLovePDF. Stay here when you already know you want the file to remain on the device and you need the matching tool.`,
+  steps: [
+    'Decide whether this file can leave the device. If it cannot, stay on a local tool.',
+    'Open the Weesize page that names the job: a KB target, merge, split, or the photo preset.',
+    'Download the new file. The original on disk is unchanged, and nothing was uploaded.',
+  ],
+  points: [
+    'Compress, merge, split, and photo sizing run in this browser.',
+    'Kilobyte pages name the ceiling a form printed, instead of a label like “extreme”.',
+    'No account, no watermark, and no copy of the file on a server.',
+  ],
+  facts: localFacts(
+    'iLovePDF alternative',
+    'The iLovePDF alternative runs the named tool locally instead of posting the file.',
+    'This is the wrong page if you need OCR or a full page editor.',
+    'After the download, the network panel should show no upload of the document.',
+  ),
+  faqs: [
+    {
+      q: 'Which Weesize page replaces iLovePDF compress?',
+      a: 'Open Compress PDF, or the page that names your ceiling: 150 KB, 500 KB, or 1 MB. The number is a target, and the tool stops if the scan would become unreadable.',
+    },
+    {
+      q: 'Can I merge and split here without sending the PDFs away?',
+      a: 'Yes. Merge PDF and Split PDF run in the browser. The files are not uploaded, and you do not create an account to combine or separate them.',
+    },
+    {
+      q: 'What does this alternative not do?',
+      a: 'It does not OCR a scan into text, host a cloud drive, or rewrite page layout. The about page points to BentoPDF for layout editing. Photo limits such as SSC and Passport Seva have their own presets.',
+    },
+    {
+      q: 'Will the alternative add a watermark or a daily cap?',
+      a: 'No watermark and no daily task cap. The download is the file you made, and you can run another one immediately.',
+    },
+    {
+      q: 'How is this page different from Weesize vs iLovePDF?',
+      a: 'This page is the switching guide: which local tool to open. The comparison page is the table of where the file is processed and how size is chosen.',
+    },
+  ],
+  related: ['compare/weesize-vs-ilovepdf', 'compress-pdf', 'compress-pdf-to-150kb', 'compress-pdf-to-500kb', 'compress-pdf-to-1mb', 'merge-pdf', 'split-pdf', 'compress-image'],
+  guides: ['guides/is-it-safe-to-upload-pdfs', 'guides/what-a-browser-pdf-tool-can-and-cannot-do', 'guides/how-to-check-a-tool-does-not-upload'],
+  intent: 'commercial',
+  priority: 1,
+  keywords: ['ilovepdf alternative', 'weesize vs ilovepdf', 'ilovepdf alternative no upload'],
+};
+
+const iloveVersus: Seed = {
+  path: 'compare/weesize-vs-ilovepdf',
+  kind: 'compare',
+  h1: 'Weesize vs iLovePDF',
+  keyword: 'weesize vs ilovepdf',
+  title: `Weesize vs iLovePDF – Direct Comparison | ${brandName()}`,
+  description: 'Weesize vs iLovePDF: the file stays in your browser here and is uploaded there. Free, exact KB targets, no account.',
+  essay: `The difference that matters is which machine reads the file. On Weesize the bytes stay in the browser you already opened. On iLovePDF the file is sent to iLovePDF’s servers before compress, merge, or split runs. That is a product decision. A passport scan, a signature, or a tax PDF is the sort of file that makes it concrete.
+
+Size control is the other difference that shows up on a form. Weesize takes a kilobyte or megabyte ceiling — 150 KB, 500 KB, 1 MB, and the other target pages — and stops if the next step would make the scan unreadable. Named presets such as smaller, recommended, or extreme do not print the portal’s number. You still have to read the downloaded size either way.
+
+Accounts, daily caps, and watermarks are not part of Weesize. Load the page and turn Wi-Fi off; the tool keeps running because it is not waiting on an upload. A server-side suite cannot finish the job offline, because the job is the upload. Weesize does not become a layout editor by being compared with one. Rewriting pages is out of scope here. If you already decided to switch, the iLovePDF alternative page lists which local tool to open.`,
+  steps: [
+    'Read where the file is processed before you compare feature lists.',
+    'If you have a numeric ceiling, open the matching Weesize size page and run the file locally.',
+    'If you needed OCR or page layout, use a local editor. Do not force that job through Weesize.',
+  ],
+  points: [
+    'Processing: this browser, not a server that has to receive the PDF first.',
+    'Targets: a stated kilobyte or megabyte ceiling, with a stop when the scan would go muddy.',
+    'No account and no watermark. Offline works after the page has loaded.',
+  ],
+  facts: localFacts(
+    'Weesize vs iLovePDF',
+    'The comparison turns on where the bytes are read: locally here, on a server there.',
+    'Do not use the comparison as a claim that Weesize edits page layout or OCRs a scan.',
+    'Turn Wi-Fi off after load. A local compress still finishes. An upload cannot.',
+  ),
+  faqs: [
+    {
+      q: 'Does Weesize upload a PDF the way iLovePDF does?',
+      a: 'No. iLovePDF receives the file on its servers. Weesize compresses, merges, and splits inside the browser tab, so the document is not posted.',
+    },
+    {
+      q: 'How do the size controls differ?',
+      a: 'Weesize asks for a ceiling such as 150 KB, 500 KB, or 1 MB and reports the size it reached. A named preset does not tell you whether you met the number printed on the form.',
+    },
+    {
+      q: 'Can the Weesize side of this comparison run offline?',
+      a: 'After the page has loaded, yes. The work does not wait on an upload, so Wi-Fi can be off. A server-side compress cannot finish without the network.',
+    },
+    {
+      q: 'Does “free” on Weesize mean a daily task limit?',
+      a: 'No. There is no account, no daily cap, and no watermark on the download. You can run the next file immediately.',
+    },
+    {
+      q: 'Which page do I open after I decide to switch?',
+      a: 'Open the iLovePDF alternative page. It maps compress, merge, split, and the photo presets to the local tool, including 150 KB, 500 KB, and 1 MB.',
+    },
+  ],
+  related: ['alternatives/ilovepdf', 'privacy', 'compress-pdf', 'compress-pdf-without-uploading', 'offline-pdf-tools', 'compress-image-to-100kb', 'resize-image-to-50kb', 'jpg-to-png'],
+  guides: ['guides/is-it-safe-to-upload-pdfs', 'guides/how-to-check-a-tool-does-not-upload', 'guides/what-a-browser-pdf-tool-can-and-cannot-do'],
+  intent: 'commercial',
+  priority: 1,
+  keywords: ['weesize vs ilovepdf', 'ilovepdf comparison', 'ilovepdf vs browser compressor'],
+};
 
 const rivals: Array<[string, string, string, string]> = [
-  ['ilovepdf', 'iLovePDF', 'iLovePDF is a widely used web PDF suite that processes files on remote cloud servers.', 'Weesize focuses on exact file size compression and photo resizing with 100% on-device processing. No files are uploaded and no accounts are required.'],
   ['smallpdf', 'Smallpdf', 'Smallpdf offers cloud-based PDF conversion with daily free limits.', 'Weesize processes documents in your browser with zero uploads, no daily task limits, and exact KB targeting for forms.'],
   ['adobe-acrobat-online', 'Adobe Acrobat online', 'Adobe Acrobat online provides cloud-hosted PDF tools requiring Adobe accounts.', 'Weesize provides fast, private on-device compression and resizing without account creation.'],
   ['pdf24', 'PDF24', 'PDF24 offers online and desktop PDF utilities.', 'Weesize runs instantly inside any modern browser on desktop or phone without installing software.'],
   ['sejda', 'Sejda', 'Sejda provides web PDF editing with hourly limits.', 'Weesize provides unlimited on-device compression and image tools with zero server transmission.'],
 ];
 
-export const compareSeeds: Seed[] = rivals.flatMap(([slug, name, good, rest]) => {
+export const compareSeeds: Seed[] = [iloveAlternative, iloveVersus, ...rivals.flatMap(([slug, name, good, rest]) => {
   const related = ['compress-pdf', 'merge-pdf', 'split-pdf', 'privacy', 'jpg-to-pdf', 'compress-image'];
   const guides = ['guides/is-it-safe-to-upload-pdfs', 'guides/what-a-browser-pdf-tool-can-and-cannot-do', 'guides/how-to-check-a-tool-does-not-upload'];
   const alt: Seed = {
@@ -374,7 +562,7 @@ export const compareSeeds: Seed[] = rivals.flatMap(([slug, name, good, rest]) =>
     ),
   };
   return [alt, versus];
-});
+})];
 
 export const guideSeeds: Seed[] = GUIDES.map((guide) => ({
   path: `guides/${guide.slug}`,
@@ -447,7 +635,7 @@ Connect with our project on GitHub (https://github.com/Ansochacko/weesize) and I
       'Zero files leave your computer or phone.',
       'Fast, offline-ready, and free under the MIT license.',
     ),
-    related: ['compress-pdf', 'compress-image', 'signature-resizer', 'id-photo', 'merge-pdf', 'split-pdf', 'jpg-to-pdf', 'pdf-to-jpg', 'get-it-accepted', 'privacy', 'brand'],
+    related: [...new Set(['compress-pdf', 'compress-image', 'signature-resizer', 'id-photo', 'merge-pdf', 'split-pdf', 'jpg-to-pdf', 'pdf-to-jpg', 'get-it-accepted', 'privacy', 'brand', 'tools', ...CORE_JOBS.map((job) => job.href.slice(1))])],
     intent: 'navigational',
     priority: 1,
     keywords: ['weesize', 'compress photo to size', 'signature resizer', 'compress pdf to exact size'],
@@ -457,17 +645,23 @@ Connect with our project on GitHub (https://github.com/Ansochacko/weesize) and I
     kind: 'tools',
     h1: 'All tools',
     keyword: 'pdf and photo tools',
-    description: 'Explore all photo, signature, and PDF tools in Weesize. Free, private, and 100% on-device.',
-    essay: 'Browse our complete suite of photo, signature, and PDF tools. Every tool runs entirely inside your browser using client-side WebAssembly with complete privacy and zero file uploads.',
-    steps: ['Select a tool from the catalog or search using ⌘K.', 'Drop your file and set your target specifications.', 'Download your processed file instantly with zero upload.'],
-    points: why('every tool runs locally on your computer or phone without contacting an external server.'),
+    subtitle: TOOLS_SUBTITLE,
+    description: TOOLS_DESCRIPTION,
+    essay: TOOLS_ESSAY,
+    steps: TOOLS_STEPS,
+    points: [
+      'Limits are named in kilobytes and megabytes, so you can match the number a form printed.',
+      'Photos, signatures, and PDFs stay in this browser. There is no upload step.',
+      'Presets for Passport Seva and SSC keep those rules off the generic resize pages.',
+    ],
     facts: localFacts(
       'All tools',
-      'Using any tool is completely free with no account or sign-in needed.',
-      'All tools process files locally and work even offline.',
-      'No files or personal data ever touch a remote server.',
+      'Each tool on this page runs after the page loads and does not post the file.',
+      'A size page is the wrong tool when the form is asking for a different file type.',
+      'The status line is the size to trust, including when it stops above the target.',
     ),
-    related: Object.values(TOOL_SLUG),
+    faqs: TOOLS_FAQS,
+    related: [...new Set([...Object.values(TOOL_SLUG), ...CORE_JOBS.map((job) => job.href.slice(1))])],
     intent: 'navigational',
     priority: 1,
     keywords: ['pdf tools', 'photo tools', 'all weesize tools'],

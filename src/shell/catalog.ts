@@ -1,5 +1,6 @@
 import { el } from '../lib/dom';
 import { iconElement } from '../lib/icons';
+import { toolsIntroHtml, toolsRestHtml } from '../seo/tools-index';
 import { loadPrefs, savePrefs } from '../lib/prefs';
 import { hrefFor, navigate } from '../router';
 import {
@@ -175,6 +176,21 @@ export function mountCatalog(popularHost: HTMLElement | null, catalogHost: HTMLE
       const on = chips.querySelector<HTMLButtonElement>('.tab-underline.is-active');
       paintTools(on?.dataset.cat ?? 'all', query);
     };
+  }
+
+  if (!toolsHost.querySelector('.tools-seo')) {
+    const intro = document.createElement('div');
+    intro.innerHTML = toolsIntroHtml(!toolsHost.querySelector('h1'));
+    const seo = intro.firstElementChild;
+    if (seo) {
+      const head = toolsHost.querySelector('.tools-page-head');
+      if (head) head.after(seo);
+      else toolsHost.prepend(seo);
+    }
+    const rest = document.createElement('div');
+    rest.innerHTML = toolsRestHtml();
+    const guide = rest.firstElementChild;
+    if (guide) toolsHost.append(guide);
   }
 
   // Mega Menu Navigation
