@@ -19,11 +19,11 @@ export interface SponsorCreative {
 /** Add a creative here to show a labelled slot. Leave empty to show nothing. */
 export const SPONSOR_CREATIVES: readonly SponsorCreative[] = [
   {
-    id: 'operor',
+    id: 'acrior',
     slot: 'below-result',
-    href: 'https://www.linkedin.com/company/operor-it',
-    title: 'Operor: Sharper minds. Smaller bills.',
-    text: 'Operor finds remote developers and testers for small software companies. Weesize and Operor have the same owner.',
+    href: 'https://www.linkedin.com/company/acrior',
+    title: 'Acrior: Sharper minds. Smaller bills.',
+    text: 'Acrior finds remote developers and testers for small software companies. Weesize and Acrior have the same owner.',
   },
 ];
 
