@@ -1571,8 +1571,31 @@ html:has(.palette:not([hidden])) #command-open {
 
 .sponsor-open {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 0 12px;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 8px;
+}
+
+#home-ads {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+#home-ads .sponsor-slot {
+  margin: 0;
+  padding: 8px 12px;
+  font-size: 13px;
+  line-height: 18px;
+}
+
+#home-ads .sponsor-open .sponsor-kicker {
+  display: none;
+}
+
+@media (min-width: 900px) {
+  #home-ads {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  }
 }
 
 .sponsor-slot .sponsor-kicker {

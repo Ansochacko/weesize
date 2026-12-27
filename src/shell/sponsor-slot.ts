@@ -1,6 +1,6 @@
 /**
  * First-party sponsor slot.
- * Below a finished file it shows the owner's own ad and two open spots. It requests nothing.
+ * At the top of the home page and below a finished file it shows the owner's own ad and two open spots. It requests nothing.
  * A creative is static HTML: a label and one link. No script, pixel, or cookie.
  */
 
@@ -30,7 +30,7 @@ export const SPONSOR_CREATIVES: readonly SponsorCreative[] = [
 /** Two open places under the finished file. Plain links to our own advertise page. */
 export function openSpotsHtml(): string {
   const spot = (n: number) =>
-    `<aside class="sponsor-slot" data-open-spot="${n}" aria-label="Ad space ${n}"><span class="sponsor-kicker">Ad space ${n}</span><a href="/advertise">Your ad here</a><p>$80 per spot. Contact us to book it.</p></aside>`;
+    `<aside class="sponsor-slot" data-open-spot="${n}" aria-label="Ad space ${n}"><span class="sponsor-kicker">Ad space ${n}</span><a href="/advertise">Your ad here</a><p>$80 for 1 month. Contact us to book it.</p></aside>`;
   return `<div class="sponsor-open">${spot(1)}${spot(2)}</div>`;
 }
 

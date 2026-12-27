@@ -738,9 +738,9 @@ Connect with our project on GitHub (https://github.com/Ansochacko/weesize) and I
     description: 'Sponsor a privacy-first file tool. Files stay on your device. Direct, labelled placements. No third-party ad script.',
     essay: `Weesize is where people resize exam photos, visa photos, signatures, and PDFs to the exact size a form prints. The promise on every one of those pages is that nothing is uploaded. A script from an ad network would call other servers on the same page where someone opens a passport scan or a signature. Weesize does not load that script.
 
-The slot that does exist is first-party and static. It is a few lines of HTML in this repository: the word Sponsored, one sentence, and one link. There is no pixel, no cookie, no bid, and no tag that phones home. Today it shows one line for Operor, a business with the same owner as Weesize, and two open spots marked Your ad here. Each open spot costs $80. None of them requests anything.
+The slot that does exist is first-party and static. It is a few lines of HTML in this repository: the word Sponsored, one sentence, and one link. There is no pixel, no cookie, no bid, and no tag that phones home. Today it shows one line for Operor, a business with the same owner as Weesize, and two open spots marked Your ad here. Each open spot costs $80 for 1 month. None of them requests anything.
 
-Two placements are available when a maintainer adds a creative.
+The same line and spots are at the top of the home page. Two placements are available when a maintainer adds a creative.
 
 A below-result sponsor sits under the finished file, after the download button. It is the same on every tool result, so it suits a standing offer: a print shop, a form checklist, or a public notice that can live next to a private tool.
 
@@ -755,7 +755,7 @@ To ask for a placement, open an issue on https://github.com/Ansochacko/weesize w
       'Wait for the static creative. Until it is published, the spot stays marked as open.',
     ],
     points: [
-      'Below the finished file: one labelled line for Operor and two open spots at $80 each.',
+      'At the top of the home page and below the finished file: one labelled line for Operor and two open spots at $80 each for 1 month.',
       'On one preset during an exam or visa window: a labelled note for that page only.',
       'Ordinary HTML in this repository. No ad-network script, pixel, cookie, or bid request.',
     ],

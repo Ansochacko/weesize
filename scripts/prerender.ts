@@ -9,6 +9,7 @@ import { homeJobsHtml, toolsIntroHtml, toolsRestHtml } from '../src/seo/tools-in
 import { toolIcons } from '../src/lib/icons.ts';
 import { activeToolsCount, CATEGORIES, popularTools, toolsIn, type ToolInfo } from '../src/tools/registry.ts';
 import { lockupHorizontal } from '../src/assets/brand/lockup.ts';
+import { openSpotsHtml, sponsorSlotHtml } from '../src/shell/sponsor-slot.ts';
 import { hrefFor, REMOVED_TOOL_SLUGS } from '../src/seo/routes.ts';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -98,6 +99,7 @@ function paint(pagePath: string): string {
       else html = html.replace('<div class="sheet">', '<div class="sheet" hidden>');
     }
   } else {
+    html = html.replace('<div id="home-ads"></div>', `<div id="home-ads">${sponsorSlotHtml('below-result')}${openSpotsHtml()}</div>`);
     html = html.replace('<div id="home-jobs"></div>', homeJobsHtml());
     html = html.replace('<div id="home-seo"></div>', `<div id="home-seo">${rest}</div>`);
     html = html.replace('<div id="popular"></div>', `<div id="popular">${shell.popular}</div>`);
