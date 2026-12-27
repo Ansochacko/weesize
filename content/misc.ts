@@ -522,7 +522,7 @@ export const compareSeeds: Seed[] = [iloveAlternative, iloveVersus, ...rivals.fl
     h1: `${name} alternative`,
     keyword: `free ${name.toLowerCase()} alternative`,
     title: slug === 'ilovepdf' ? `Free ${name} Alternative, No Upload | ${brandName()}` : undefined,
-    description: slug === 'ilovepdf' ? `Looking for an ${name} alternative? ${brandName()} is free, open source, and processes files on your device with no upload, no ads, and no limits.` : `Free ${name} alternative with no upload and no sign-up. Files stay private on your device. Compare features and architecture.`,
+    description: slug === 'ilovepdf' ? `Looking for an ${name} alternative? ${brandName()} is free, open source, and processes files on your device with no upload, no ad trackers, and no limits.` : `Free ${name} alternative with no upload and no sign-up. Files stay private on your device. Compare features and architecture.`,
     essay: `${good} ${rest}`,
     steps: [
       'Choose whether your file can leave your device. For sensitive personal data, use a local tool.',
@@ -738,7 +738,7 @@ Connect with our project on GitHub (https://github.com/Ansochacko/weesize) and I
     description: 'Sponsor a privacy-first file tool. Files stay on your device. Direct, labelled placements. No third-party ad script.',
     essay: `Weesize is where people resize exam photos, visa photos, signatures, and PDFs to the exact size a form prints. The promise on every one of those pages is that nothing is uploaded. A script from an ad network would call other servers on the same page where someone opens a passport scan or a signature. Weesize does not load that script.
 
-The slot that does exist is first-party and static. It is a few lines of HTML in this repository: the word Sponsored, one sentence, and one link. There is no pixel, no cookie, no bid, and no tag that phones home. When the list of creatives is empty, which is how the site ships, the slot is not rendered. An empty slot does not request anything.
+The slot that does exist is first-party and static. It is a few lines of HTML in this repository: the word Sponsored, one sentence, and one link. There is no pixel, no cookie, no bid, and no tag that phones home. Today it shows one line for Operor, a business with the same owner as Weesize, and two open spots marked Your ad here. Each open spot costs $80. None of them requests anything.
 
 Two placements are available when a maintainer adds a creative.
 
@@ -748,19 +748,19 @@ A preset sponsor sits on one exam or visa page for a season. IBPS, CUET, NTPC, O
 
 This is a poor fit for anything that needs to read the document, fingerprint the visitor, or inject a rotating tag. It is a good fit for a sentence you would be willing to put your name on, next to a tool that refuses to upload.
 
-To ask for a placement, open an issue on https://github.com/Ansochacko/weesize with the sentence, the link, the pages, and the dates. A maintainer adds the creative in the open source. Until that change is published, visitors still see no sponsor block.`,
+To ask for a placement, open an issue on https://github.com/Ansochacko/weesize with the sentence, the link, the pages, and the dates. A maintainer adds the creative in the open source. Until that change is published, the open spots stay marked Your ad here.`,
     steps: [
       'Read the two placement shapes and the privacy limit on this page.',
       'Open a GitHub issue with the sentence, the link, the pages, and the dates.',
-      'Wait for the static creative. Until it is published, the slot stays hidden.',
+      'Wait for the static creative. Until it is published, the spot stays marked as open.',
     ],
     points: [
-      'Below the finished file: one labelled line, shown only when a creative is configured.',
+      'Below the finished file: one labelled line for Operor and two open spots at $80 each.',
       'On one preset during an exam or visa window: a labelled note for that page only.',
       'Ordinary HTML in this repository. No ad-network script, pixel, cookie, or bid request.',
     ],
     facts: [
-      'An empty Weesize sponsor slot draws nothing and contacts nobody. The shipped configuration is empty.',
+      'An open Weesize ad spot is a plain link to this page. It contacts nobody.',
       'A configured slot is a static sentence and a link, labelled Sponsored, with no measurement script attached.',
       'The slot is the wrong place for a tool that must see the PDF, the photo, or the signature.',
       'Check the page source after a change: one aside, one anchor, and no new script host.',

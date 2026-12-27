@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { verificationTags } from '../seo/document';
-import { sponsorSlotHtml, type SponsorCreative } from './sponsor-slot';
+import { openSpotsHtml, sponsorSlotHtml, type SponsorCreative } from './sponsor-slot';
 
 const sample: SponsorCreative = {
   id: 'example',
@@ -14,8 +14,15 @@ const sample: SponsorCreative = {
 
 describe('sponsor slot', () => {
   it('renders nothing when no creative is configured', () => {
-    expect(sponsorSlotHtml('below-result')).toBe('');
+    expect(sponsorSlotHtml('below-result', undefined, [])).toBe('');
     expect(sponsorSlotHtml('preset', 'ibps-po-photo')).toBe('');
+  });
+
+  it('ships one own ad that names its owner, and two open spots, with no outside code', () => {
+    const html = sponsorSlotHtml('below-result') + openSpotsHtml();
+    expect(html).toContain('have the same owner');
+    expect(html.match(/Your ad here/g)).toHaveLength(2);
+    expect(html).not.toMatch(/<(script|img|iframe|video)/i);
   });
 
   it('prints one labelled static link and no third-party code', () => {

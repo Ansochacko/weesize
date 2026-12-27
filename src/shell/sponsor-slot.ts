@@ -1,6 +1,6 @@
 /**
  * First-party sponsor slot.
- * The shipped list is empty, so the slot renders nothing and requests nothing.
+ * Below a finished file it shows the owner's own ad and two open spots. It requests nothing.
  * A creative is static HTML: a label and one link. No script, pixel, or cookie.
  */
 
@@ -17,7 +17,22 @@ export interface SponsorCreative {
 }
 
 /** Add a creative here to show a labelled slot. Leave empty to show nothing. */
-export const SPONSOR_CREATIVES: readonly SponsorCreative[] = [];
+export const SPONSOR_CREATIVES: readonly SponsorCreative[] = [
+  {
+    id: 'operor',
+    slot: 'below-result',
+    href: 'https://www.linkedin.com/company/operor-it',
+    title: 'Operor: Sharper minds. Smaller bills.',
+    text: 'Operor finds remote developers and testers for small software companies. Weesize and Operor have the same owner.',
+  },
+];
+
+/** Two open places under the finished file. Plain links to our own advertise page. */
+export function openSpotsHtml(): string {
+  const spot = (n: number) =>
+    `<aside class="sponsor-slot" data-open-spot="${n}" aria-label="Ad space ${n}"><span class="sponsor-kicker">Ad space ${n}</span><a href="/advertise">Your ad here</a><p>$80 per spot. Contact us to book it.</p></aside>`;
+  return `<div class="sponsor-open">${spot(1)}${spot(2)}</div>`;
+}
 
 function escapeText(value: string): string {
   return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -65,6 +80,6 @@ export function sponsorSlotHtml(
 
 export function mountSponsorSlot(parent: HTMLElement, slot: SponsorSlot, presetId?: string): void {
   const html = sponsorSlotHtml(slot, presetId);
-  if (!html) return;
-  parent.insertAdjacentHTML('beforeend', html);
+  if (html) parent.insertAdjacentHTML('beforeend', html);
+  if (slot === 'below-result') parent.insertAdjacentHTML('beforeend', openSpotsHtml());
 }

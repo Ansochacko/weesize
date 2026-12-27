@@ -1569,6 +1569,12 @@ html:has(.palette:not([hidden])) #command-open {
   color: var(--ink-2);
 }
 
+.sponsor-open {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 0 12px;
+}
+
 .sponsor-slot .sponsor-kicker {
   display: block;
   margin-bottom: 4px;
